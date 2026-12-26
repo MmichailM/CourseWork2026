@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Сравнительный анализ алгоритмов исправлений опечаток в тексте</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>Сравнительный анализ алгоритмов исправлений опечаток в тексте</h1>
+        <p>Курсовой проект, ВятГУ, группа ФИб-2301-51-00, 2026 год.</p>
+        <p>Репозиторий на GitHub: <a href="https://github.com/MmichailM/CourseWork2026">https://github.com/MmichailM/CourseWork2026</a></p>
+    </header>
+
+    <nav>
+        <ul>
+            <li><a href="#overview">О проекте</a></li>
+            <li><a href="#algorithms">Алгоритмы</a></li>
+            <li><a href="#setup">Методология и ПК</a></li>
+            <li><a href="#results">Результаты</a></li>
+            <li><a href="#charts">Графики</a></li>
+            <li><a href="#conclusions">Выводы</a></li>
+            <li><a href="#references">Литература</a></li>
+        </ul>
+    </nav>
+
+    <main>
+        <section id="overview">
+            <h2>О проекте</h2>
+            <p>
+                Автоматическое исправление опечаток используется в поисковых системах, текстовых редакторах, системах распознавания текста (OCR) и мобильных клавиатурах. В курсовом проекте рассматривается исправление невалидных опечаток (non-word errors) — слов, которых нет в закрытом словаре объёмом 50 000 наиболее частотных лемм русского языка на основе словаря О. Н. Ляшевской и С. А. Шарова.
+            </p>
+            <p>
+                Все алгоритмы реализованы на языке C++17 в рамках одной программы с общим базовым классом <code>Solver</code> и переводом строк из UTF-8 в кодовые точки Unicode для корректной работы с кириллицей. Исходный код доступен в <a href="https://github.com/MmichailM/CourseWork2026">репозитории CourseWork2026</a>.
+            </p>
+            <p>Рассматриваемые типы опечаток:</p>
+            <ul>
+                <li>вставка лишнего символа (insertion);</li>
+                <li>удаление символа (deletion);</li>
+                <li>замена символа (substitution);</li>
+                <li>перестановка двух соседних символов (transposition).</li>
+            </ul>
+        </section>
+
+        <section id="algorithms">
+            <h2>Сравниваемые алгоритмы</h2>
+            <p>Для эксперимента выбраны четыре алгоритма из трёх классов методов:</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Алгоритм</th>
+                        <th>Класс</th>
+                        <th>Основная идея</th>
+                        <th>Сложность запроса</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Левенштейн (<code>LevenshteinSolver</code>)</td>
+                        <td>Редакционное расстояние</td>
+                        <td>Динамическое программирование: вставка, удаление, замена</td>
+                        <td>O(|D| * m * n)</td>
+                    </tr>
+                    <tr>
+                        <td>Дамерау–Левенштейн OSA (<code>DamerauLevenshteinSolver</code>)</td>
+                        <td>Редакционное расстояние</td>
+                        <td>Добавляет перестановку соседних символов стоимостью 1</td>
+                        <td>O(|D| * m * n)</td>
+                    </tr>
+                    <tr>
+                        <td>Триграммный поиск (<code>TrigramSolver</code>)</td>
+                        <td>N-граммные методы</td>
+                        <td>Инвертированный индекс триграмм и коэффициент Жаккара</td>
+                        <td>O(|Ts| + k)</td>
+                    </tr>
+                    <tr>
+                        <td>Зашумлённый канал (<code>NoisyChannelSolver</code>)</td>
+                        <td>Вероятностные модели</td>
+                        <td>Выбор кандидата по частоте слова со сглаживанием Лапласа</td>
+                        <td>O(|D| * m * n + k)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section id="setup">
+            <h2>Методология и характеристики ПК</h2>
+            <p>Сравнение проводилось на пяти тестовых файлах: 10, 100, 500, 5000 одиночных опечаток и 5000 множественных опечаток. Использовались метрики Accuracy@1 (правильное слово на первом месте), Accuracy@3 (правильное слово среди первых трёх кандидатов) и среднее время выполнения одного запроса в миллисекундах.</p>
+            <h3>Характеристики компьютера (раздел 2.3.3)</h3>
+            <ul>
+                <li>ОС: Linux CachyOS</li>
+                <li>Процессор: AMD Ryzen 7 8845HS w/ Radeon 780M Graphics (3.80 GHz)</li>
+                <li>Оперативная память: 32,0 ГБ DDR5</li>
+                <li>Язык программирования: C++ (C++17)</li>
+                <li>Среда разработки: CLion</li>
+            </ul>
+        </section>
+
+        <section id="results">
+            <h2>Результаты экспериментов</h2>
+
+            <h3>Таблица 2.1 — 10 опечаток</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Алгоритм</th>
+                        <th>Accuracy@1, %</th>
+                        <th>Accuracy@3, %</th>
+                        <th>Ср. время, мс</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>Левенштейн</td><td>80</td><td>80</td><td>20.1876</td></tr>
+                    <tr><td>Дамерау–Левенштейн</td><td>80</td><td>80</td><td>19.8151</td></tr>
+                    <tr><td>Триграммный метод</td><td>70</td><td>70</td><td>3.43791</td></tr>
+                    <tr><td>Зашумлённый канал</td><td>80</td><td>80</td><td>20.0313</td></tr>
+                </tbody>
+            </table>
+
+            <h3>Таблица 2.2 — 100 опечаток</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Алгоритм</th>
+                        <th>Accuracy@1, %</th>
+                        <th>Accuracy@3, %</th>
+                        <th>Ср. время, мс</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>Левенштейн</td><td>70</td><td>82</td><td>19.7773</td></tr>
+                    <tr><td>Дамерау–Левенштейн</td><td>85</td><td>89</td><td>20.0877</td></tr>
+                    <tr><td>Триграммный метод</td><td>62</td><td>62</td><td>3.08748</td></tr>
+                    <tr><td>Зашумлённый канал</td><td>88</td><td>88</td><td>20.1662</td></tr>
+                </tbody>
+            </table>
+
+            <h3>Таблица 2.3 — 500 опечаток</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Алгоритм</th>
+                        <th>Accuracy@1, %</th>
+                        <th>Accuracy@3, %</th>
+                        <th>Ср. время, мс</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>Левенштейн</td><td>67</td><td>77.2</td><td>19.627</td></tr>
+                    <tr><td>Дамерау–Левенштейн</td><td>76.6</td><td>84.8</td><td>20.0303</td></tr>
+                    <tr><td>Триграммный метод</td><td>63.2</td><td>65</td><td>63.34</td></tr>
+                    <tr><td>Зашумлённый канал</td><td>85</td><td>85</td><td>19.9947</td></tr>
+                </tbody>
+            </table>
+            <p>Примечание: в таблице 2.3 курсовой работы для триграммного метода указано время 63.34 мс (выброс относительно остальных выборок, где время 2.25–3.44 мс).</p>
+
+            <h3>Таблица 2.4 — 5000 опечаток</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Алгоритм</th>
+                        <th>Accuracy@1, %</th>
+                        <th>Accuracy@3, %</th>
+                        <th>Ср. время, мс</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>Левенштейн</td><td>67.6</td><td>77.36</td><td>19.6007</td></tr>
+                    <tr><td>Дамерау–Левенштейн</td><td>74.58</td><td>82.62</td><td>20.2885</td></tr>
+                    <tr><td>Триграммный метод</td><td>61.7</td><td>63.34</td><td>2.24922</td></tr>
+                    <tr><td>Зашумлённый канал</td><td>83.1</td><td>83.1</td><td>20.3434</td></tr>
+                </tbody>
+            </table>
+
+            <h3>Таблица 2.5 — 5000 множественных опечаток</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Алгоритм</th>
+                        <th>Accuracy@1, %</th>
+                        <th>Accuracy@3, %</th>
+                        <th>Ср. время, мс</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>Левенштейн</td><td>53.02</td><td>65.38</td><td>19.6057</td></tr>
+                    <tr><td>Дамерау–Левенштейн</td><td>61.22</td><td>72.24</td><td>20.1375</td></tr>
+                    <tr><td>Триграммный метод</td><td>40.88</td><td>42.68</td><td>2.91925</td></tr>
+                    <tr><td>Зашумлённый канал</td><td>73.72</td><td>73.72</td><td>20.0455</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section id="charts">
+            <h2>Графики</h2>
+            <figure>
+                <img src="charts/accuracy_top1.png" alt="График точности Accuracy@1">
+                <figcaption>Рис. 1. Точность Accuracy@1 (%) по тестовым наборам.</figcaption>
+            </figure>
+            <figure>
+                <img src="charts/accuracy_top3.png" alt="График точности Accuracy@3">
+                <figcaption>Рис. 2. Точность Accuracy@3 (%) по тестовым наборам.</figcaption>
+            </figure>
+            <figure>
+                <img src="charts/avg_time.png" alt="График среднего времени работы">
+                <figcaption>Рис. 3. Среднее время обработки одного запроса (мс).</figcaption>
+            </figure>
+        </section>
+
+        <section id="conclusions">
+            <h2>Выводы</h2>
+            <ul>
+                <li>Для больших словарей и высокой скорости подходит триграммный метод (инвертированный индекс даёт 2.25–3.44 мс на основных выборках), но при транспозициях и множественных опечатках его точность сильно падает.</li>
+                <li>Для текстового редактора с подсказками из трёх вариантов лучше всего подходит алгоритм Дамерау–Левенштейна (OSA): он точнее классического Левенштейна на 5–10%.</li>
+                <li>Для автоматической замены слова на одно наиболее вероятное лучше всего работает модель зашумлённого канала (лучший Accuracy@1 на всех выборках от 100 опечаток).</li>
+                <li>Обычный алгоритм Левенштейна уступает Дамерау–Левенштейну, так как считает перестановку двух соседних букв за две операции.</li>
+            </ul>
+        </section>
+
+        <section id="references">
+            <h2>Библиографический список</h2>
+            <ol>
+                <li>Damerau F. J. <a href="https://doi.org/10.1145/363958.363994">A technique for computer detection and correction of spelling errors</a> // Communications of the ACM. — 1964. — Vol. 7, № 3. — P. 171–176.</li>
+                <li>Levenshtein V. I. Binary codes capable of correcting deletions, insertions, and reversals // Soviet Physics Doklady. — 1966. — Vol. 10, № 8. — P. 707–710.</li>
+                <li>Kukich K. <a href="https://doi.org/10.1145/146370.146380">Techniques for automatically correcting words in text</a> // ACM Computing Surveys. — 1992. — Vol. 24, № 4. — P. 377–439.</li>
+                <li>Church K. W., Gale W. A. <a href="https://doi.org/10.1007/BF01889984">Probability scoring for spelling correction</a> // Statistics and Computing. — 1991. — Vol. 1, № 2. — P. 93–103.</li>
+                <li>Brill E., Moore R. C. <a href="https://aclanthology.org/P00-1037/">An improved error model for noisy channel spelling correction</a> // Proc. of the 38th Annual Meeting of the ACL. — 2000. — P. 286–293.</li>
+                <li>Angell R. C., Freund G. E., Willett P. <a href="https://doi.org/10.1016/0306-4573(83)90022-5">Automatic spelling correction using a trigram similarity measure</a> // Information Processing & Management. — 1983. — Vol. 19, № 4. — P. 255–261.</li>
+                <li>Cucerzan S., Brill E. <a href="https://aclanthology.org/W04-3238/">Spelling correction as an iterative process that exploits the collective knowledge of web users</a> // Proc. EMNLP 2004. — P. 293–300.</li>
+                <li>Zhang S. et al. <a href="https://aclanthology.org/2020.acl-main.82/">Spelling error correction with soft-masked BERT</a> // Proc. of the 58th Annual Meeting of the ACL. — 2020. — P. 882–890.</li>
+            </ol>
+        </section>
+    </main>
+
+    <footer>
+        <p>ВятГУ, кафедра ПМИ, группа ФИб-2301-51-00, Киров, 2026.</p>
+        <p><a href="https://github.com/MmichailM/CourseWork2026">GitHub: MmichailM/CourseWork2026</a></p>
+    </footer>
+</body>
+</html>
